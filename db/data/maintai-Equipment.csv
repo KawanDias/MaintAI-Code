@@ -1,0 +1,6 @@
+ID,description,category,location,criticality,operationalImpact,operationalStatus
+EQ-001,Air Compressor 01,Rotating Equipment,Plant A - Utility,A,3,OPERATIONAL
+EQ-002,Centrifugal Pump P-12,Rotating Equipment,Plant A - Water,B,2,OPERATIONAL
+EQ-003,Conveyor Belt C-04,Material Handling,Plant B - Line 2,A,3,OPERATIONAL
+EQ-004,Boiler Feed Pump,Steam System,Plant A - Boiler,A,2,OPERATIONAL
+EQ-005,Auxiliary Compressor C-02,Rotating Equipment,Plant B - Utility,C,1,OPERATIONAL

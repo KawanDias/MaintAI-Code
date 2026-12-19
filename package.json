@@ -1,0 +1,33 @@
+{
+  "name": "maintai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Industrial Maintenance Intelligence",
+  "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch",
+    "db:setup": "cds deploy --to sqlite:db/maintai.sqlite",
+    "test": "node --test tests/unit/*.test.js tests/integration/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@sap/cds": "^9.0.0",
+    "sqlite3": "^5.1.7"
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "^2.0.0",
+    "@sap/cds-dk": "^10.2.1"
+  },
+  "cds": {
+    "requires": {
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "url": "db/maintai.sqlite"
+        }
+      }
+    }
+  }
+}

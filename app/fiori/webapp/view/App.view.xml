@@ -1,0 +1,164 @@
+<mvc:View
+  controllerName="maintai.controller.App"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:l="sap.ui.layout"
+  height="100%">
+  <Page showHeader="false" class="maintaiPage" enableScrolling="true">
+    <content>
+      <VBox class="maintaiShell">
+        <HBox class="maintaiTopbar" alignItems="Center" justifyContent="SpaceBetween">
+          <HBox class="maintaiBrand" alignItems="Center">
+            <VBox class="maintaiBrandMark" justifyContent="Center" alignItems="Center">
+              <Text text="M" class="maintaiBrandMarkText"/>
+            </VBox>
+            <VBox>
+              <Title text="MaintAI" level="H2" class="maintaiBrandName"/>
+              <Text text="Industrial Maintenance Intelligence" class="maintaiBrandSub"/>
+            </VBox>
+          </HBox>
+          <HBox class="maintaiTopMeta" alignItems="Center">
+            <Text text="Development environment" class="maintaiEnvironment"/>
+            <ObjectStatus text="CAP service available" state="Success" class="maintaiServiceStatus"/>
+          </HBox>
+        </HBox>
+
+        <VBox class="maintaiContent">
+          <VBox class="maintaiHero">
+            <Text text="INDUSTRIAL MAINTENANCE INTELLIGENCE" class="maintaiEyebrow"/>
+            <Title text="Maintenance risk overview" level="H1" class="maintaiTitle"/>
+            <Text text="Monitor material availability, planned maintenance dates, and operational risk from live industrial data." class="maintaiIntro"/>
+          </VBox>
+
+          <HBox class="maintaiSectionHead" alignItems="End" justifyContent="SpaceBetween">
+            <VBox>
+              <Title text="Operational overview" level="H2" class="maintaiSectionTitle"/>
+              <Text text="Live indicators calculated from maintenance orders" class="maintaiSectionSubtitle"/>
+            </VBox>
+            <ObjectStatus text="MVP · Local data" state="Information" class="maintaiDataBadge"/>
+          </HBox>
+
+          <l:HorizontalLayout class="maintaiKpis" content="{dashboard>/kpis}">
+            <VBox class="maintaiKpi">
+              <Text text="{dashboard>title}" class="maintaiKpiLabel"/>
+              <ObjectNumber number="{dashboard>value}" emphasized="true" class="maintaiKpiValue"/>
+            </VBox>
+          </l:HorizontalLayout>
+
+          <HBox class="maintaiWorkspace" wrap="Wrap">
+            <VBox class="maintaiTablePanel">
+              <HBox class="maintaiPanelHead" alignItems="Center" justifyContent="SpaceBetween">
+                <VBox>
+                  <Title text="Risk monitoring" level="H3" class="maintaiPanelTitle"/>
+                  <Text text="Maintenance orders and explainable classifications" class="maintaiPanelSubtitle"/>
+                </VBox>
+                <Button text="Refresh" icon="sap-icon://refresh" press=".onRefresh" class="maintaiSecondaryButton"/>
+              </HBox>
+
+              <Table id="orderTable" items="{dashboard>/orders}" growing="false" noDataText="Loading maintenance orders" itemPress=".onOrderPress" mode="SingleSelectMaster">
+                <columns>
+                  <Column width="9rem"><Text text="Order"/></Column>
+                  <Column><Text text="Description"/></Column>
+                  <Column width="9rem"><Text text="Planned date"/></Column>
+                  <Column width="8rem"><Text text="Risk"/></Column>
+                  <Column width="34%"><Text text="Main risk reason"/></Column>
+                </columns>
+                <items>
+                  <ColumnListItem type="Active">
+                    <cells>
+                      <Text text="{dashboard>ID}" class="maintaiOrderID"/>
+                      <Text text="{dashboard>description}"/>
+                      <Text text="{dashboard>plannedDate}"/>
+                      <ObjectStatus text="{dashboard>riskBand}" state="{dashboard>riskState}" class="maintaiRiskStatus"/>
+                      <Text text="{dashboard>explanation}" class="maintaiTableReason"/>
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </VBox>
+
+            <VBox class="maintaiDetailPanel">
+              <HBox class="maintaiPanelHead" alignItems="Center" justifyContent="SpaceBetween">
+                <VBox>
+                  <Title text="Order analysis" level="H3" class="maintaiPanelTitle"/>
+                  <Text text="{dashboard>/selected/ID}" class="maintaiPanelSubtitle"/>
+                </VBox>
+                <ObjectStatus text="{dashboard>/selected/riskBand}" state="{dashboard>/selected/riskState}" class="maintaiDetailRisk"/>
+              </HBox>
+
+              <VBox class="maintaiDetailBody">
+                <HBox alignItems="Center" justifyContent="SpaceBetween">
+                  <ObjectNumber number="{dashboard>/selected/riskScore}" unit="/ 100" emphasized="true"/>
+                  <ObjectStatus text="Hidden supplier risk" state="Error" visible="{dashboard>/selected/isHiddenRisk}"/>
+                </HBox>
+                <Text text="{dashboard>/selected/explanation}" class="maintaiDetailExplanation"/>
+
+                <Title text="Affected materials" level="H4" class="maintaiDetailHeading"/>
+                <Table items="{dashboard>/selected/affectedMaterials}" noDataText="Select an order" class="maintaiDetailTable">
+                  <columns>
+                    <Column><Text text="Material"/></Column>
+                    <Column width="7rem"><Text text="Required"/></Column>
+                    <Column width="7rem"><Text text="Available"/></Column>
+                    <Column width="7rem"><Text text="Missing"/></Column>
+                  </columns>
+                  <items>
+                    <ColumnListItem>
+                      <cells>
+                        <VBox>
+                          <Text text="{dashboard>materialID}" class="maintaiOrderID"/>
+                          <Text text="{dashboard>description}" class="maintaiDetailDescription"/>
+                        </VBox>
+                        <Text text="{dashboard>requiredQuantity}"/>
+                        <Text text="{dashboard>availableQuantity}"/>
+                        <Text text="{dashboard>missingQuantity}"/>
+                      </cells>
+                    </ColumnListItem>
+                  </items>
+                </Table>
+
+                <Title text="Recommended actions" level="H4" class="maintaiDetailHeading"/>
+                <List items="{dashboard>/selected/recommendedActions}" showSeparators="Inner" class="maintaiRecommendationList">
+                  <StandardListItem title="{dashboard>}"/>
+                </List>
+              </VBox>
+            </VBox>
+          </HBox>
+
+          <VBox class="maintaiTablePanel">
+            <HBox class="maintaiPanelHead" alignItems="Center" justifyContent="SpaceBetween">
+              <VBox>
+                <Title text="Top material offenders" level="H3" class="maintaiPanelTitle"/>
+                <Text text="Materials blocking the most active orders, weighted by equipment criticality" class="maintaiPanelSubtitle"/>
+              </VBox>
+            </HBox>
+            <Table items="{dashboard>/topMaterialsOffenders}" noDataText="No active material shortages">
+              <columns>
+                <Column width="10rem"><Text text="Material"/></Column>
+                <Column width="9rem"><Text text="Blocked orders"/></Column>
+                <Column width="11rem"><Text text="Criticality weight"/></Column>
+                <Column width="10rem"><Text text="Combined risk"/></Column>
+                <Column><Text text="Affected orders"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <cells>
+                    <Text text="{dashboard>materialID}" class="maintaiOrderID"/>
+                    <Text text="{dashboard>blockedOrders}"/>
+                    <Text text="{dashboard>affectedCriticalityWeight}"/>
+                    <Text text="{dashboard>combinedRiskScore}"/>
+                    <Text text="{dashboard>blockedOrderIDs}"/>
+                  </cells>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </VBox>
+        </VBox>
+
+        <HBox class="maintaiFooter" justifyContent="SpaceBetween" alignItems="Center">
+          <Text text="© 2026 MaintAI · Industrial Maintenance Intelligence" class="maintaiFooterText"/>
+          <Text text="SAP Cloud Application Programming Model" class="maintaiFooterText"/>
+        </HBox>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

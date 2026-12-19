@@ -1,0 +1,4 @@
+ID,name,location,leadTimeDays,avgDelayDays,onTimeDeliveryRate
+SUP-001,Industrial Bearings SA,Sao Paulo,12,6,0.62
+SUP-002,Hydraulic Components Ltd,Campinas,18,5,0.72
+SUP-003,National Seals Group,Rio de Janeiro,9,1,0.90

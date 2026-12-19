@@ -1,0 +1,7 @@
+ID,material_ID,warehouse,physicalQuantity,reservedQuantity,unrestrictedQuantity
+STK-001,MAT-100,WH-A,10,2,8
+STK-002,MAT-101,WH-A,8,1,7
+STK-003,MAT-102,WH-B,4,2,2
+STK-004,MAT-103,WH-B,3,1,2
+STK-005,MAT-105,WH-A,5,2,3
+STK-006,MAT-104,WH-A,1,1,0

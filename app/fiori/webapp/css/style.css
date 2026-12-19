@@ -1,0 +1,353 @@
+:root {
+  --maintai-bg: #081a2b;
+  --maintai-secondary-bg: #0b2238;
+  --maintai-surface: #102941;
+  --maintai-secondary-surface: #173650;
+  --maintai-elevated: #1d4563;
+  --maintai-border: rgba(176, 207, 229, 0.15);
+  --maintai-text: #eaf3fa;
+  --maintai-muted: #a7bdcf;
+  --maintai-subtle: #7894aa;
+  --maintai-accent: #42b8e8;
+  --maintai-accent-2: #78d5ef;
+  --maintai-success: #53d6a1;
+  --maintai-warning: #f1bd67;
+  --maintai-critical: #f17f83;
+  --maintai-shadow: 0 18px 48px rgba(0, 0, 0, 0.2);
+  color-scheme: dark;
+}
+
+.maintaiPage,
+.maintaiPage .sapMPage,
+.maintaiPage .sapMPageCont,
+.maintaiPage .sapMPageContScroll {
+  background:
+    radial-gradient(ellipse at 80% -10%, rgba(47, 139, 185, 0.16), transparent 38%),
+    linear-gradient(145deg, var(--maintai-bg) 0%, var(--maintai-secondary-bg) 55%, #0a1d30 100%) !important;
+  color: var(--maintai-text);
+  font-family: "72", "Segoe UI", Arial, sans-serif;
+}
+
+.maintaiShell {
+  width: min(1180px, calc(100% - 48px));
+  min-height: 100vh;
+  margin: 0 auto;
+}
+
+.maintaiTopbar {
+  min-height: 76px;
+  border-bottom: 1px solid var(--maintai-border);
+  gap: 20px;
+}
+
+.maintaiBrand {
+  gap: 13px;
+}
+
+.maintaiBrandMark {
+  width: 39px;
+  height: 39px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, var(--maintai-accent-2), #2a9ccc);
+  box-shadow: 0 7px 22px rgba(66, 184, 232, 0.2);
+}
+
+.maintaiBrandMarkText {
+  color: #061b2b !important;
+  font-size: 19px !important;
+  font-weight: 900 !important;
+}
+
+.maintaiBrandName {
+  color: var(--maintai-text) !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+}
+
+.maintaiBrandSub {
+  color: var(--maintai-muted) !important;
+  font-size: 11px !important;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.maintaiTopMeta {
+  gap: 16px;
+}
+
+.maintaiEnvironment {
+  color: var(--maintai-muted) !important;
+  font-size: 13px;
+}
+
+.maintaiServiceStatus {
+  border: 1px solid rgba(83, 214, 161, 0.25);
+  border-radius: 999px;
+  background: rgba(83, 214, 161, 0.08);
+  padding: 7px 11px;
+}
+
+.maintaiContent {
+  padding: 54px 0 64px;
+}
+
+.maintaiHero {
+  max-width: 760px;
+  margin-bottom: 42px;
+}
+
+.maintaiEyebrow {
+  color: var(--maintai-accent-2) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+.maintaiTitle {
+  color: var(--maintai-text) !important;
+  font-size: clamp(34px, 5vw, 54px) !important;
+  margin: 14px 0 15px !important;
+  letter-spacing: -1.8px;
+}
+
+.maintaiIntro {
+  max-width: 650px;
+  color: var(--maintai-muted) !important;
+  font-size: 16px !important;
+  line-height: 1.65;
+}
+
+.maintaiSectionHead {
+  margin: 0 0 16px;
+  gap: 16px;
+}
+
+.maintaiSectionTitle,
+.maintaiPanelTitle {
+  color: var(--maintai-text) !important;
+}
+
+.maintaiSectionSubtitle,
+.maintaiPanelSubtitle {
+  color: var(--maintai-subtle) !important;
+  font-size: 12px !important;
+}
+
+.maintaiDataBadge {
+  border: 1px solid rgba(66, 184, 232, 0.17);
+  border-radius: 6px;
+  background: rgba(66, 184, 232, 0.09);
+  padding: 5px 8px;
+}
+
+.maintaiKpis {
+  width: 100%;
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.maintaiKpi {
+  min-height: 112px;
+  padding: 18px;
+  border: 1px solid var(--maintai-border);
+  border-radius: 12px;
+  background: rgba(16, 41, 65, 0.78);
+}
+
+.maintaiKpiLabel {
+  color: var(--maintai-muted) !important;
+  font-size: 12px !important;
+}
+
+.maintaiKpiValue {
+  color: var(--maintai-accent-2) !important;
+  font-size: 27px !important;
+  margin-top: 12px;
+}
+
+.maintaiWorkspace {
+  width: 100%;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.maintaiTablePanel,
+.maintaiDetailPanel {
+  border: 1px solid var(--maintai-border);
+  border-radius: 13px;
+  background: rgba(16, 41, 65, 0.78);
+  box-shadow: var(--maintai-shadow);
+  overflow: hidden;
+}
+
+.maintaiTablePanel {
+  flex: 1 1 670px;
+  min-width: 0;
+}
+
+.maintaiDetailPanel {
+  flex: 0 1 380px;
+  min-width: 320px;
+}
+
+.maintaiPanelHead {
+  min-height: 66px;
+  padding: 17px 19px;
+  border-bottom: 1px solid var(--maintai-border);
+  gap: 12px;
+}
+
+.maintaiSecondaryButton {
+  border: 1px solid var(--maintai-border) !important;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, 0.035) !important;
+  color: var(--maintai-text) !important;
+}
+
+.maintaiPage .sapMListTbl,
+.maintaiPage .sapMTableTHead,
+.maintaiPage .sapMTableTBody,
+.maintaiDetailTable {
+  background: transparent !important;
+}
+
+.maintaiPage .sapMListTblHeader,
+.maintaiPage .sapMListTblHeaderCell,
+.maintaiPage .sapMListTblTh,
+.maintaiPage .sapMTableTH {
+  background: rgba(29, 69, 99, 0.55) !important;
+  border-bottom: 1px solid var(--maintai-border) !important;
+  color: var(--maintai-muted) !important;
+}
+
+.maintaiPage .sapMListTblRow,
+.maintaiPage .sapMListTblCell,
+.maintaiPage .sapMTableTBodyTd {
+  border-bottom: 1px solid var(--maintai-border) !important;
+  color: var(--maintai-text) !important;
+  background: transparent !important;
+}
+
+.maintaiPage .sapMListTblRow:hover,
+.maintaiPage .sapMLIBHoverable:hover {
+  background: rgba(66, 184, 232, 0.07) !important;
+}
+
+.maintaiOrderID,
+.maintaiDetailDescription {
+  color: var(--maintai-accent-2) !important;
+  font-weight: 650;
+}
+
+.maintaiTableReason {
+  color: var(--maintai-muted) !important;
+}
+
+.maintaiRiskStatus,
+.maintaiDetailRisk {
+  font-weight: 700;
+}
+
+.maintaiDetailBody {
+  padding: 18px 19px 20px;
+}
+
+.maintaiDetailExplanation {
+  color: var(--maintai-muted) !important;
+  line-height: 1.65;
+  margin-bottom: 18px;
+}
+
+.maintaiDetailHeading {
+  color: var(--maintai-text) !important;
+  margin: 8px 0 10px !important;
+}
+
+.maintaiDetailTable {
+  border: 1px solid var(--maintai-border);
+  border-radius: 8px;
+  margin-bottom: 18px;
+}
+
+.maintaiRecommendationList {
+  border: 1px solid var(--maintai-border);
+  border-radius: 8px;
+  background: rgba(8, 26, 43, 0.35) !important;
+}
+
+.maintaiRecommendationList .sapMLIB {
+  background: transparent !important;
+  border-bottom: 1px solid var(--maintai-border) !important;
+  color: var(--maintai-text) !important;
+}
+
+.maintaiFooter {
+  min-height: 64px;
+  border-top: 1px solid var(--maintai-border);
+  gap: 16px;
+}
+
+.maintaiFooterText {
+  color: var(--maintai-subtle) !important;
+  font-size: 11px !important;
+}
+
+@media (max-width: 900px) {
+  .maintaiShell {
+    width: min(100% - 30px, 1180px);
+  }
+
+  .maintaiContent {
+    padding: 38px 0 48px;
+  }
+
+  .maintaiKpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .maintaiDetailPanel,
+  .maintaiTablePanel {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .maintaiEnvironment {
+    display: none;
+  }
+
+  .maintaiTopbar {
+    min-height: 66px;
+  }
+
+  .maintaiBrandSub {
+    max-width: 170px;
+  }
+
+  .maintaiTopMeta {
+    display: none;
+  }
+
+  .maintaiKpis {
+    gap: 9px;
+  }
+
+  .maintaiKpi {
+    min-height: 100px;
+    padding: 14px;
+  }
+
+  .maintaiKpiValue {
+    font-size: 23px !important;
+  }
+
+  .maintaiFooter {
+    min-height: 80px;
+    flex-direction: column;
+    justify-content: center;
+  }
+}

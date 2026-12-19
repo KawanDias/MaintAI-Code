@@ -1,0 +1,45 @@
+{
+  "_version": "1.68.0",
+  "sap.app": {
+    "id": "maintai",
+    "type": "application",
+    "title": "MaintAI",
+    "applicationVersion": { "version": "0.1.0" },
+    "dataSources": {
+      "maintenanceService": {
+        "uri": "/odata/v4/maintenance/",
+        "type": "OData",
+        "settings": { "odataVersion": "4.0" }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": { "desktop": true, "tablet": true, "phone": true }
+  },
+  "sap.ui5": {
+    "dependencies": {
+      "minUI5Version": "1.136.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.ui.layout": {}
+      }
+    },
+    "models": {
+      "": {
+        "dataSource": "maintenanceService",
+        "preload": true
+      }
+    },
+    "rootView": {
+      "viewName": "maintai.view.App",
+      "type": "XML",
+      "async": true,
+      "id": "app"
+    },
+    "resources": {
+      "css": [{ "uri": "css/style.css" }]
+    }
+  }
+}

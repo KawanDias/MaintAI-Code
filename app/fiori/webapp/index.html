@@ -1,0 +1,1614 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081A2B">
+  <title>MaintAI | Industrial Maintenance Intelligence</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #081A2B;
+      --secondary-bg: #0B2238;
+      --surface: #102941;
+      --secondary-surface: #173650;
+      --elevated: #1D4563;
+      --border: rgba(176, 207, 229, .15);
+      --text: #EAF3FA;
+      --muted: #A7BDCF;
+      --subtle: #7894AA;
+      --accent: #42B8E8;
+      --accent-2: #78D5EF;
+      --success: #53D6A1;
+      --warning: #F1BD67;
+      --critical: #F17F83;
+      --shadow: 0 18px 48px rgba(0,0,0,.25);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 80% -10%, rgba(47,139,185,.18), transparent 38%),
+        linear-gradient(145deg, var(--bg) 0%, var(--secondary-bg) 55%, #0A1D30 100%);
+      color: var(--text);
+      font-family: "72", "Segoe UI", Arial, sans-serif;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .brand-mark {
+      width: 39px;
+      height: 39px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      color: #061B2B;
+      font-weight: 900;
+      font-size: 19px;
+      background: linear-gradient(145deg, var(--accent-2), #2A9CCC);
+      box-shadow: 0 7px 22px rgba(66,184,232,.2);
+    }
+
+    .brand-name { font-size: 18px; font-weight: 700; }
+    .brand-sub {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .top-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .language-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+      padding-left: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .language-switch select {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px;
+      font: inherit;
+    }
+
+    .guide-button {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: rgba(255,255,255,.035);
+      color: var(--accent-2);
+      padding: 8px 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      font: inherit;
+    }
+
+    .guide-button:hover,
+    .guide-button.active {
+      border-color: rgba(120,213,239,.5);
+      background: rgba(66,184,232,.1);
+    }
+
+    .app-nav {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      overflow: visible;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin: 14px auto 0;
+      padding: 6px;
+      background: rgba(11,34,56,.76);
+      box-shadow: 0 10px 26px rgba(0,0,0,.16);
+    }
+
+    .nav-button {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 7px;
+      min-width: 0;
+      min-height: 36px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: rgba(255,255,255,.025);
+      color: var(--muted);
+      padding: 6px 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+      line-height: 1.3;
+      font: inherit;
+      font-size: 12px;
+      transition: color .18s ease, border-color .18s ease, background .18s ease, transform .18s ease;
+    }
+
+    .nav-button[data-domain="core"] { --domain-accent: #F1BD67; --domain-tint: rgba(241,189,103,.09); }
+    .nav-button[data-domain="pm"] { --domain-accent: #63C5F2; --domain-tint: rgba(99,197,242,.09); }
+    .nav-button[data-domain="eam"] { --domain-accent: #8EA8FF; --domain-tint: rgba(142,168,255,.09); }
+    .nav-button[data-domain="mm"] { --domain-accent: #59D6B0; --domain-tint: rgba(89,214,176,.09); }
+    .nav-button[data-domain="cross"] { --domain-accent: #C29BFF; --domain-tint: rgba(194,155,255,.09); }
+    .nav-button[data-domain] { border-left: 2px solid var(--domain-accent); }
+
+    .nav-module {
+      flex: 0 0 48px;
+      width: 48px;
+      border: 1px solid var(--domain-accent);
+      border-radius: 999px;
+      background: var(--domain-tint);
+      color: var(--domain-accent);
+      padding: 3px 6px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .25px;
+      line-height: 1;
+      text-align: center;
+    }
+
+    .nav-button:hover {
+      color: var(--text);
+      border-color: rgba(120,213,239,.2);
+      background: rgba(66,184,232,.09);
+      transform: translateY(-1px);
+    }
+
+    .nav-button:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
+    }
+
+    .nav-button.active {
+      color: #EAF8FF;
+      border-color: rgba(66,184,232,.48);
+      background: linear-gradient(135deg, rgba(66,184,232,.22), rgba(66,184,232,.09));
+      box-shadow: inset 0 0 0 1px rgba(120,213,239,.08), 0 5px 16px rgba(13,111,153,.12);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(83,214,161,.25);
+      color: #A5EBCE;
+      background: rgba(83,214,161,.08);
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 12px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 12px rgba(83,214,161,.6);
+    }
+
+    main { padding: 54px 0 64px; }
+
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(34px, 5vw, 54px);
+      line-height: 1.05;
+      letter-spacing: -1.8px;
+      margin: 14px 0 15px;
+    }
+
+    .intro {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 720px;
+      margin: 0;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      margin: 46px 0 16px;
+    }
+
+    .section-head h2 {
+      font-size: 19px;
+      margin: 0;
+    }
+
+    .section-head p {
+      color: var(--subtle);
+      font-size: 12px;
+      margin: 5px 0 0;
+    }
+
+    .tag {
+      color: var(--accent-2);
+      background: rgba(66,184,232,.09);
+      border: 1px solid rgba(66,184,232,.17);
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+    }
+
+    .metric,
+    .panel,
+    .detail-panel {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(16,41,65,.78);
+    }
+
+    .metric {
+      padding: 18px;
+      min-height: 112px;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .metric-value {
+      color: var(--accent-2);
+      font-size: 27px;
+      font-weight: 700;
+      margin-top: 12px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(320px, .8fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel,
+    .detail-panel {
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      min-height: 66px;
+      padding: 17px 19px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-head h3 {
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .panel-head p {
+      color: var(--subtle);
+      font-size: 11px;
+      margin: 5px 0 0;
+    }
+
+    .refresh-button {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(255,255,255,.035);
+      color: var(--text);
+      padding: 9px 12px;
+      cursor: pointer;
+    }
+
+    .refresh-button:hover {
+      border-color: rgba(120,213,239,.5);
+      background: rgba(66,184,232,.1);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    th {
+      color: var(--muted);
+      background: rgba(29,69,99,.55);
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      cursor: pointer;
+    }
+
+    tbody tr:hover,
+    tbody tr.selected {
+      background: rgba(66,184,232,.07);
+    }
+
+    .order-id {
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    .reason {
+      color: var(--muted);
+      min-width: 240px;
+    }
+
+    .badge {
+      display: inline-block;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      padding: 5px 8px;
+      font-size: 10px;
+      font-weight: 750;
+    }
+
+    .badge.low { color: var(--success); background: rgba(83,214,161,.08); }
+    .badge.moderate,
+    .badge.high { color: var(--warning); background: rgba(241,189,103,.08); }
+    .badge.critical { color: var(--critical); background: rgba(241,127,131,.08); }
+
+    .detail-body {
+      padding: 18px 19px 20px;
+    }
+
+    .detail-explanation {
+      color: var(--muted);
+      line-height: 1.65;
+      min-height: 62px;
+    }
+
+    .detail-heading {
+      font-size: 13px;
+      margin: 18px 0 10px;
+    }
+
+    .material-list,
+    .recommendation-list {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .material-row,
+    .recommendation-row {
+      display: grid;
+      grid-template-columns: 1fr 56px 56px 56px;
+      gap: 8px;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .recommendation-row {
+      display: block;
+      color: var(--muted);
+    }
+
+    .material-row:last-child,
+    .recommendation-row:last-child { border-bottom: 0; }
+
+    .footer {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--subtle);
+      font-size: 11px;
+    }
+
+    .error-note {
+      color: var(--critical);
+    }
+
+    .entity-page {
+      min-height: 520px;
+    }
+
+    .entity-toolbar {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 46px 0 16px;
+    }
+
+    .entity-toolbar h1 {
+      font-size: 34px;
+      margin: 0 0 8px;
+    }
+
+    .entity-toolbar p {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .search-input,
+    .filter-input {
+      width: min(280px, 100%);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(8,26,43,.55);
+      color: var(--text);
+      padding: 10px 12px;
+      font: inherit;
+    }
+
+    .entity-form {
+      padding: 18px 19px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(8,26,43,.38);
+    }
+
+    .entity-form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-field {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .form-field input,
+    .form-field select {
+      width: 100%;
+      min-height: 39px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg);
+      color: var(--text);
+      padding: 8px 10px;
+      font: inherit;
+    }
+
+    .entity-form-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .form-message {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .offenders-panel { margin-top: 18px; }
+
+    .entity-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .entity-summary .metric {
+      min-height: 92px;
+    }
+
+    .recommendation-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .recommendation-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(16,41,65,.78);
+      padding: 18px;
+    }
+
+    .recommendation-card h3 {
+      margin: 0 0 8px;
+      color: var(--accent-2);
+      font-size: 14px;
+    }
+
+    .recommendation-card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .guide-faq {
+      display: grid;
+      gap: 22px;
+    }
+
+    .faq-category h2 {
+      margin: 0 0 10px;
+      color: var(--accent-2);
+      font-size: 17px;
+    }
+
+    .faq-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: rgba(16,41,65,.78);
+      overflow: hidden;
+    }
+
+    .faq-item summary {
+      padding: 15px 18px;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 650;
+      line-height: 1.5;
+    }
+
+    .faq-item summary::marker { color: var(--accent-2); }
+    .faq-item[open] summary { color: var(--accent-2); }
+
+    .faq-answer {
+      padding: 0 18px 16px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .faq-answer p { margin: 0 0 8px; }
+    .faq-answer p:last-child { margin-bottom: 0; }
+    .faq-answer ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .shell { width: min(100% - 30px, 1180px); }
+      main { padding-top: 38px; }
+      .app-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .nav-button { white-space: normal; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .workspace { grid-template-columns: 1fr; }
+      .entity-summary,
+      .entity-form-grid,
+      .recommendation-cards { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      .top-meta > span:first-child { display: none; }
+      .app-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        padding: 6px;
+      }
+      .nav-button { min-height: 34px; padding: 6px 7px; font-size: 12px; }
+      .metrics { gap: 9px; }
+      .metric { padding: 14px; min-height: 100px; }
+      .metric-value { font-size: 23px; }
+      .footer { min-height: 80px; flex-direction: column; justify-content: center; }
+    }
+
+    @media (min-width: 901px) and (max-width: 1199px) {
+      .nav-button { white-space: normal; }
+    }
+
+  </style>
+</head>
+<body>
+  <header class="shell topbar">
+    <div class="brand">
+      <div class="brand-mark">M</div>
+      <div>
+        <div class="brand-name">MaintAI</div>
+        <div class="brand-sub" data-i18n="brandSubtitle">Industrial Maintenance Intelligence</div>
+      </div>
+    </div>
+    <div class="top-meta">
+      <span data-i18n="environment">Ambiente de desenvolvimento</span>
+      <span class="status-pill"><i class="dot"></i> <span id="service-status">Serviço CAP disponível</span></span>
+      <button class="guide-button" id="guide-button" type="button" data-i18n="guideButton">Guia de uso</button>
+      <label class="language-switch"><span data-i18n="language">Idioma</span>
+        <select id="language-select" aria-label="Language" data-i18n-aria="language">
+          <option value="pt-BR">Português</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <nav class="shell app-nav" aria-label="MaintAI navigation" data-i18n-aria="navAria">
+    <button class="nav-button active" type="button" data-page="dashboard" data-domain="core" data-i18n-title="moduleCoreHint">
+      <span class="nav-module">CORE</span><span data-i18n="navDashboard">Dashboard</span>
+    </button>
+    <button class="nav-button" type="button" data-page="orders" data-domain="pm" data-i18n-title="modulePmHint">
+      <span class="nav-module">PM</span><span data-i18n="navOrders">Maintenance Orders</span>
+    </button>
+    <button class="nav-button" type="button" data-page="equipment" data-domain="eam" data-i18n-title="moduleEamHint">
+      <span class="nav-module">EAM</span><span data-i18n="navEquipment">Equipment</span>
+    </button>
+    <button class="nav-button" type="button" data-page="materials" data-domain="mm" data-i18n-title="moduleMmHint">
+      <span class="nav-module">MM</span><span data-i18n="navMaterials">Materials</span>
+    </button>
+    <button class="nav-button" type="button" data-page="inventory" data-domain="mm" data-i18n-title="moduleMmHint">
+      <span class="nav-module">MM</span><span data-i18n="navInventory">Inventory</span>
+    </button>
+    <button class="nav-button" type="button" data-page="replenishments" data-domain="mm" data-i18n-title="moduleMmHint">
+      <span class="nav-module">MM</span><span data-i18n="navPurchaseOrders">Purchase Orders</span>
+    </button>
+    <button class="nav-button" type="button" data-page="suppliers" data-domain="mm" data-i18n-title="moduleMmHint">
+      <span class="nav-module">MM</span><span data-i18n="navSuppliers">Suppliers</span>
+    </button>
+    <button class="nav-button" type="button" data-page="orderItems" data-domain="pm" data-i18n-title="modulePmHint">
+      <span class="nav-module">PM</span><span data-i18n="navOrderItems">Order Items</span>
+    </button>
+    <button class="nav-button" type="button" data-page="reservations" data-domain="cross" data-i18n-title="moduleCrossHint">
+      <span class="nav-module">PM/MM</span><span data-i18n="navReservations">Reservations</span>
+    </button>
+    <button class="nav-button" type="button" data-page="recommendations" data-domain="core" data-i18n-title="moduleCoreHint">
+      <span class="nav-module">CORE</span><span data-i18n="navRecommendations">Recommendations</span>
+    </button>
+  </nav>
+
+  <main class="shell">
+    <section id="dashboard-page">
+    <div class="eyebrow" data-i18n="eyebrow">Industrial Maintenance Intelligence</div>
+    <h1 data-i18n="dashboardTitle">Maintenance risk overview</h1>
+    <p class="intro" data-i18n="dashboardIntro">Monitor material availability, planned maintenance dates, and operational risk from live industrial data.</p>
+
+    <section>
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="operationalOverview">Operational overview</h2>
+          <p data-i18n="liveIndicators">Live indicators calculated from maintenance orders</p>
+        </div>
+        <span class="tag" data-i18n="localData">MVP · Local data</span>
+      </div>
+      <div class="metrics" id="metrics"></div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="riskMonitoring">Risk monitoring</h2>
+          <p data-i18n="riskSubtitle">Maintenance orders and explainable classifications</p>
+        </div>
+      </div>
+      <div class="workspace">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 data-i18n="maintenanceOrders">Maintenance orders</h3>
+              <p id="order-caption" data-i18n="loadingService">Consultando o serviço</p>
+            </div>
+            <button class="refresh-button" id="refresh-button" type="button" data-i18n="refresh">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="order">Order</th>
+                  <th data-i18n="description">Description</th>
+                  <th data-i18n="plannedDate">Planned date</th>
+                  <th data-i18n="risk">Risk</th>
+                  <th data-i18n="mainRiskReason">Main risk reason</th>
+                </tr>
+              </thead>
+              <tbody id="orders-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="detail-panel">
+          <div class="panel-head">
+            <div>
+              <h3 data-i18n="orderAnalysis">Order analysis</h3>
+              <p id="detail-order" data-i18n="selectOrder">Select an order</p>
+            </div>
+            <span id="detail-risk"></span>
+          </div>
+          <div class="detail-body">
+            <div class="detail-explanation" id="detail-explanation" data-i18n="chooseOrder">Choose an order to view its material availability and recommendations.</div>
+            <div class="detail-heading" data-i18n="affectedMaterials">Affected materials</div>
+            <div class="material-list" id="material-list"></div>
+            <div class="detail-heading" data-i18n="recommendedActions">Recommended actions</div>
+            <div class="recommendation-list" id="recommendation-list"></div>
+          </div>
+        </aside>
+      </div>
+      <section class="panel offenders-panel">
+        <div class="panel-head">
+          <div>
+            <h3 data-i18n="topOffenders">Top material offenders</h3>
+            <p data-i18n="offendersSubtitle">Shared shortages ranked by blocked orders and equipment criticality</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th data-i18n="material">Material</th><th data-i18n="blockedOrders">Blocked orders</th><th data-i18n="criticalityWeight">Criticality weight</th><th data-i18n="combinedRisk">Combined risk</th><th data-i18n="affectedOrders">Orders</th></tr>
+            </thead>
+            <tbody id="offenders-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+    </section>
+
+    <section id="entity-page" class="entity-page" hidden></section>
+  </main>
+
+  <footer class="shell footer">
+    <span>© <span id="year"></span> <span data-i18n="footerProduct">MaintAI · Industrial Maintenance Intelligence</span></span>
+    <span data-i18n="footerFramework">SAP Cloud Application Programming Model</span>
+  </footer>
+
+  <script src="i18n/messages.js"></script>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    const serviceRoot = "/odata/v4/maintenance/";
+    const translations = window.MaintAIMessages;
+    let currentLanguage = localStorage.getItem("maintai-language") === "en" ? "en" : "pt-BR";
+    let analyzedOrders = [];
+    let selectedOrderID = null;
+    let currentPage = "dashboard";
+
+    function t(key, values) {
+      const dictionary = translations[currentLanguage] || translations["pt-BR"];
+      const template = dictionary[key] || translations["en"][key] || key;
+      return template.replace(/\{(\w+)\}/g, (match, name) =>
+        values && Object.prototype.hasOwnProperty.call(values, name)
+          ? String(values[name])
+          : match
+      );
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = currentLanguage;
+      document.title = t("documentTitle");
+      document.querySelectorAll("[data-i18n]").forEach(element => {
+        element.textContent = t(element.dataset.i18n);
+      });
+      document.querySelectorAll("[data-i18n-aria]").forEach(element => {
+        element.setAttribute("aria-label", t(element.dataset.i18nAria));
+      });
+      document.querySelectorAll("[data-i18n-title]").forEach(element => {
+        element.setAttribute("title", t(element.dataset.i18nTitle));
+      });
+      document.getElementById("language-select").value = currentLanguage;
+      document.getElementById("service-status").textContent = t("serviceAvailable");
+    }
+
+    function parseArray(value) {
+      if (Array.isArray(value)) return value;
+      if (!value) return [];
+      try {
+        const parsed = JSON.parse(value);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function badge(level, label) {
+      const normalized = String(level || "").toLowerCase();
+      return '<span class="badge ' + normalized + '">' +
+        escapeHtml(label || level || "—") + "</span>";
+    }
+
+    function escapeHtml(value) {
+      return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderMetrics(orders) {
+      const counts = { LOW: 0, MODERATE: 0, HIGH: 0, CRITICAL: 0 };
+      orders.forEach(order => {
+        if (Object.prototype.hasOwnProperty.call(counts, order.riskLevel)) counts[order.riskLevel]++;
+      });
+
+      const items = [
+        [t("monitoredOrders"), orders.length],
+        [t("lowRisk"), counts.LOW],
+        [t("moderateRisk"), counts.MODERATE],
+        [t("highRisk"), counts.HIGH],
+        [t("criticalRisk"), counts.CRITICAL]
+      ];
+
+      document.getElementById("metrics").innerHTML = items.map(([label, value]) =>
+        '<article class="metric"><div class="metric-label">' + escapeHtml(label) +
+        '</div><div class="metric-value">' + Number(value).toLocaleString(currentLanguage) + "</div></article>"
+      ).join("");
+    }
+
+    function renderDetail(order) {
+      if (!order) return;
+      selectedOrderID = order.ID;
+      document.getElementById("detail-order").textContent = order.ID;
+      document.getElementById("detail-risk").innerHTML =
+        badge(order.riskLevel, order.riskBand) + '<span class="form-message"> ' +
+        escapeHtml(order.riskScore) + '/100 · ' + escapeHtml(order.riskBand) +
+        (order.isHiddenRisk ? ' · ' + escapeHtml(t("hiddenRisk")) : '') + "</span>";
+      document.getElementById("detail-explanation").textContent = order.explanation || "";
+
+      const materials = parseArray(order.affectedMaterials);
+      document.getElementById("material-list").innerHTML = materials.length
+        ? materials.map(material =>
+            '<div class="material-row">' +
+              '<div><div class="order-id">' + escapeHtml(material.materialID) +
+              '</div><div>' + escapeHtml(material.description) + "</div></div>" +
+              "<div>" + escapeHtml(material.requiredQuantity) + "</div>" +
+              "<div>" + escapeHtml(material.availableQuantity) + "</div>" +
+              "<div>" + escapeHtml(material.missingQuantity) + "</div>" +
+            "</div>"
+          ).join("")
+        : '<div class="recommendation-row">' + escapeHtml(t("noAffectedMaterials")) + "</div>";
+
+      const recommendations = parseArray(order.recommendedActions);
+      document.getElementById("recommendation-list").innerHTML = recommendations.length
+        ? recommendations.map(action =>
+            '<div class="recommendation-row">' + escapeHtml(action) + "</div>"
+          ).join("")
+        : '<div class="recommendation-row">' + escapeHtml(t("noRecommendations")) + "</div>";
+
+      document.querySelectorAll("#orders-body tr").forEach(row => {
+        row.classList.toggle("selected", row.dataset.orderId === order.ID);
+      });
+    }
+
+    function renderOrders(orders) {
+      const body = document.getElementById("orders-body");
+      body.innerHTML = orders.map(order =>
+        '<tr data-order-id="' + escapeHtml(order.ID) + '">' +
+          '<td><span class="order-id">' + escapeHtml(order.ID) + "</span></td>" +
+          "<td>" + escapeHtml(order.description) + "</td>" +
+          "<td>" + escapeHtml(order.plannedDate) + "</td>" +
+          "<td>" + badge(order.riskLevel, order.riskBand) + '<br><small>' +
+          escapeHtml(order.riskScore) + '/100 · ' + escapeHtml(order.riskBand) + "</small></td>" +
+          '<td class="reason">' + escapeHtml(order.explanation) + "</td>" +
+        "</tr>"
+      ).join("");
+
+      body.querySelectorAll("tr").forEach(row => {
+        row.addEventListener("click", () => {
+          const order = analyzedOrders.find(item => item.ID === row.dataset.orderId);
+          renderDetail(order);
+        });
+      });
+    }
+
+    function renderOffenders(offenders) {
+      const body = document.getElementById("offenders-body");
+      body.innerHTML = offenders.length
+        ? offenders.map(item =>
+            "<tr><td><span class=\"order-id\">" + escapeHtml(item.materialID) + "</span></td>" +
+            "<td>" + escapeHtml(item.blockedOrders) + "</td>" +
+            "<td>" + escapeHtml(item.affectedCriticalityWeight) + "</td>" +
+            "<td>" + escapeHtml(item.combinedRiskScore) + "</td>" +
+            "<td>" + escapeHtml((item.blockedOrderIDs || []).join(", ")) + "</td></tr>"
+          ).join("")
+        : '<tr><td colspan="5">' + escapeHtml(t("noMaterialShortages")) + "</td></tr>";
+    }
+
+    async function loadDashboard() {
+      const caption = document.getElementById("order-caption");
+      const status = document.getElementById("service-status");
+
+      try {
+        const [ordersResponse, portfolioResponse] = await Promise.all([
+          fetch(serviceRoot + "MaintenanceOrders"),
+          fetch(serviceRoot + "analyzePortfolio", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept-Language": currentLanguage
+            },
+            body: JSON.stringify({})
+          })
+        ]);
+        if (!ordersResponse.ok) throw new Error(t("requestHttpError", { status: ordersResponse.status }));
+        if (!portfolioResponse.ok) throw new Error(t("requestHttpError", { status: portfolioResponse.status }));
+        const [payload, portfolio] = await Promise.all([
+          ordersResponse.json(),
+          portfolioResponse.json()
+        ]);
+        const ordersByID = new Map((payload.value || []).map(order => [order.ID, order]));
+        analyzedOrders = parseArray(portfolio.orderAnalyses).map(result => ({
+          ...(ordersByID.get(result.orderID) || {}),
+          ...result,
+          ID: result.orderID
+        }));
+
+        renderMetrics(analyzedOrders);
+        renderOrders(analyzedOrders);
+        renderOffenders(parseArray(portfolio.topMaterialsOffenders));
+        caption.textContent = t("ordersAnalyzed", { count: analyzedOrders.length });
+        status.textContent = t("serviceAvailable");
+        document.querySelector(".status-pill").classList.remove("error-note");
+
+        if (analyzedOrders.length) {
+          renderDetail(selectedOrderID
+            ? analyzedOrders.find(order => order.ID === selectedOrderID) || analyzedOrders[0]
+            : analyzedOrders[0]);
+        }
+      } catch (error) {
+        caption.textContent = t("requestFailed") + error.message;
+        status.textContent = t("serviceUnavailable");
+        document.querySelector(".status-pill").classList.add("error-note");
+        document.getElementById("metrics").innerHTML =
+          '<article class="metric"><div class="metric-label">' + escapeHtml(t("connectionError")) + "</div>" +
+          '<div class="metric-value">—</div></article>';
+      }
+    }
+
+    const entityPages = {
+      orders: {
+        titleKey: "ordersPage",
+        subtitleKey: "ordersPageSubtitle",
+        endpoint: "MaintenanceOrders",
+        idPrefix: "MO",
+        fields: [
+          { name: "equipment_ID", labelKey: "fieldEquipment", lookup: "Equipment", required: true },
+          { name: "description", labelKey: "fieldDescription", required: true },
+          { name: "plannedDate", labelKey: "fieldPlannedDate", type: "date", required: true },
+          { name: "status", labelKey: "fieldStatus", options: ["SCHEDULED", "IN_PROGRESS", "COMPLETED", "CANCELLED"], value: "SCHEDULED" },
+          { name: "priority", labelKey: "fieldPriority", options: ["LOW", "MEDIUM", "HIGH", "CRITICAL"], value: "MEDIUM" }
+        ]
+      },
+      equipment: {
+        titleKey: "equipmentPage",
+        subtitleKey: "equipmentPageSubtitle",
+        endpoint: "Equipment",
+        idPrefix: "EQ",
+        fields: [
+          { name: "description", labelKey: "fieldDescription", required: true },
+          { name: "category", labelKey: "fieldCategory", required: true },
+          { name: "location", labelKey: "fieldLocation" },
+          { name: "criticality", labelKey: "fieldCriticality", options: ["A", "B", "C"], required: true, value: "C" },
+          { name: "operationalImpact", labelKey: "fieldOperationalImpact", type: "number", min: 0, step: 0.1, value: "1" },
+          { name: "operationalStatus", labelKey: "fieldOperationalStatus", options: ["OPERATIONAL", "OUT_OF_SERVICE"], value: "OPERATIONAL" }
+        ]
+      },
+      materials: {
+        titleKey: "materialsPage",
+        subtitleKey: "materialsPageSubtitle",
+        endpoint: "Materials",
+        idPrefix: "MAT",
+        fields: [
+          { name: "description", labelKey: "fieldDescription", required: true },
+          { name: "category", labelKey: "fieldCategory", required: true },
+          { name: "unitOfMeasure", labelKey: "fieldUnitOfMeasure", required: true, value: "PC" }
+        ]
+      },
+      inventory: {
+        titleKey: "inventoryPage",
+        subtitleKey: "inventoryPageSubtitle",
+        endpoint: "Stock",
+        idPrefix: "STK",
+        fields: [
+          { name: "material_ID", labelKey: "fieldMaterial", lookup: "Materials", required: true },
+          { name: "warehouse", labelKey: "fieldWarehouse", required: true },
+          { name: "physicalQuantity", labelKey: "fieldPhysicalQuantity", type: "number", min: 0, step: 0.01, required: true, value: "0" },
+          { name: "reservedQuantity", labelKey: "fieldReservedQuantity", type: "number", min: 0, step: 0.01, required: true, value: "0" }
+        ]
+      },
+      replenishments: {
+        titleKey: "purchaseOrdersPage",
+        subtitleKey: "purchaseOrdersPageSubtitle",
+        endpoint: "PurchaseOrders",
+        idPrefix: "PO",
+        fields: [
+          { name: "material_ID", labelKey: "fieldMaterial", lookup: "Materials", required: true },
+          { name: "supplier_ID", labelKey: "fieldSupplier", lookup: "Suppliers", required: true },
+          { name: "quantity", labelKey: "fieldQuantity", type: "number", min: 0.01, step: 0.01, required: true },
+          { name: "promisedDeliveryDate", labelKey: "fieldPromisedDate", type: "date", required: true },
+          { name: "status", labelKey: "fieldStatus", options: ["PLANNED", "CONFIRMED", "CANCELLED"], value: "PLANNED" }
+        ]
+      },
+      suppliers: {
+        titleKey: "suppliersPage",
+        subtitleKey: "suppliersPageSubtitle",
+        endpoint: "Suppliers",
+        idPrefix: "SUP",
+        fields: [
+          { name: "name", labelKey: "fieldSupplierName", required: true },
+          { name: "location", labelKey: "fieldLocation" },
+          { name: "leadTimeDays", labelKey: "fieldLeadTime", type: "number", min: 0, step: 1 },
+          { name: "avgDelayDays", labelKey: "fieldAverageDelay", type: "number", min: 0, step: 1, required: true, value: "0" },
+          { name: "onTimeDeliveryRate", labelKey: "fieldOnTimeRate", type: "number", min: 0, max: 1, step: 0.01, value: "1" }
+        ]
+      },
+      orderItems: {
+        titleKey: "orderItemsPage",
+        subtitleKey: "orderItemsPageSubtitle",
+        endpoint: "MaintenanceItems",
+        idPrefix: "MI",
+        fields: [
+          { name: "order_ID", labelKey: "fieldMaintenanceOrder", lookup: "MaintenanceOrders", required: true },
+          { name: "material_ID", labelKey: "fieldMaterial", lookup: "Materials", required: true },
+          { name: "requiredQuantity", labelKey: "fieldRequiredQuantity", type: "number", min: 0.01, step: 0.01, required: true }
+        ]
+      },
+      reservations: {
+        titleKey: "reservationsPage",
+        subtitleKey: "reservationsPageSubtitle",
+        endpoint: "Reservations",
+        idPrefix: "RSV",
+        fields: [
+          { name: "order_ID", labelKey: "fieldMaintenanceOrder", lookup: "MaintenanceOrders", required: true },
+          { name: "material_ID", labelKey: "fieldMaterial", lookup: "Materials", required: true },
+          { name: "quantity", labelKey: "fieldReservedQuantityOrder", type: "number", min: 0.01, step: 0.01, required: true }
+        ]
+      }
+    };
+
+    function preferredColumns(records) {
+      if (!records.length) return ["ID"];
+      const preferred = [
+        "ID",
+        "name",
+        "description",
+        "equipment_ID",
+        "plannedDate",
+        "status",
+        "priority",
+        "leadTimeDays",
+        "criticality",
+        "operationalImpact",
+        "operationalStatus",
+        "location",
+        "category",
+        "warehouse",
+        "physicalQuantity",
+        "reservedQuantity",
+        "unrestrictedQuantity",
+        "order_ID",
+        "requiredQuantity",
+        "material_ID",
+        "supplier_ID",
+        "quantity",
+        "avgDelayDays",
+        "onTimeDeliveryRate",
+        "expectedDate",
+        "promisedDeliveryDate",
+        "unitOfMeasure"
+      ];
+      const keys = Object.keys(records[0]).filter(key => key !== "@odata.context");
+      return preferred.filter(key => keys.includes(key));
+    }
+
+    function humanizeColumn(value) {
+      const translated = t("column_" + value);
+      if (translated !== "column_" + value) return translated;
+      if (value === "ID") return "ID";
+      return String(value)
+        .replace(/_ID$/, "")
+        .replace(/([A-Z])/g, " $1")
+        .replace(/^./, first => first.toUpperCase())
+        .trim();
+    }
+
+    function renderEntityTable(records, columns) {
+      if (!records.length) {
+        return '<div class="table-wrap"><table><tbody><tr><td>' +
+          escapeHtml(t("noRecordsFound")) + "</td></tr></tbody></table></div>";
+      }
+
+      const header = columns.map(column =>
+        "<th>" + escapeHtml(humanizeColumn(column)) + "</th>"
+      ).join("");
+      const rows = records.map(record =>
+        "<tr>" + columns.map(column =>
+          "<td>" + escapeHtml(record[column]) + "</td>"
+        ).join("") + "</tr>"
+      ).join("");
+
+      return '<div class="table-wrap"><table><thead><tr>' + header +
+        "</tr></thead><tbody>" + rows + "</tbody></table></div>";
+    }
+
+    async function lookupRecords(endpoint) {
+      const response = await fetch(serviceRoot + endpoint);
+      if (!response.ok) {
+        throw new Error(t("requestHttpError", { status: response.status }));
+      }
+      const payload = await response.json();
+      return payload.value || [];
+    }
+
+    async function openCreateForm(page, loadEntityRecords) {
+      const formContainer = document.getElementById("entity-form");
+      try {
+        const lookups = {};
+        const lookupEndpoints = [...new Set(
+          page.fields.filter(field => field.lookup).map(field => field.lookup)
+        )];
+        await Promise.all(lookupEndpoints.map(async endpoint => {
+          lookups[endpoint] = await lookupRecords(endpoint);
+        }));
+
+        const fields = page.fields.map(field => {
+          const required = field.required ? " required" : "";
+          let control;
+          if (field.options) {
+            control = '<select name="' + escapeHtml(field.name) + '"' + required + ">" +
+              field.options.map(option =>
+                '<option value="' + escapeHtml(option) + '"' +
+                (option === field.value ? " selected" : "") + ">" +
+                  escapeHtml(t("option_" + option)) + "</option>"
+              ).join("") + "</select>";
+          } else if (field.lookup) {
+            control = '<select name="' + escapeHtml(field.name) + '"' + required + ">" +
+              '<option value="">' + escapeHtml(t("selectRecord")) + "</option>" +
+              lookups[field.lookup].map(record => {
+                const label = record.name || record.description || record.ID;
+                return '<option value="' + escapeHtml(record.ID) + '">' +
+                  escapeHtml(record.ID + " · " + label) + "</option>";
+              }).join("") + "</select>";
+          } else {
+            control = '<input name="' + escapeHtml(field.name) + '" type="' +
+              escapeHtml(field.type || "text") + '"' + required +
+              (field.min !== undefined ? ' min="' + escapeHtml(field.min) + '"' : "") +
+              (field.max !== undefined ? ' max="' + escapeHtml(field.max) + '"' : "") +
+              (field.step ? ' step="' + escapeHtml(field.step) + '"' : "") +
+              (field.value ? ' value="' + escapeHtml(field.value) + '"' : "") + ">";
+          }
+          return '<label class="form-field">' + escapeHtml(t(field.labelKey)) + control + "</label>";
+        }).join("");
+
+        formContainer.hidden = false;
+        formContainer.innerHTML =
+          '<form id="create-record-form"><p class="form-message">' + escapeHtml(t("noRecordId")) + "</p>" +
+          '<div class="entity-form-grid">' + fields + "</div>" +
+          '<div class="entity-form-actions"><button class="refresh-button" type="submit">' + escapeHtml(t("saveRecord")) + "</button>" +
+          '<button class="refresh-button" id="cancel-create" type="button">' + escapeHtml(t("cancel")) + "</button>" +
+          '<span class="form-message" id="create-message" role="status"></span></div></form>';
+
+        document.getElementById("cancel-create").addEventListener("click", () => {
+          formContainer.hidden = true;
+          formContainer.innerHTML = "";
+        });
+
+        document.getElementById("create-record-form").addEventListener("submit", async event => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          const submitButton = form.querySelector('button[type="submit"]');
+          const message = document.getElementById("create-message");
+          const payload = {};
+          const values = new FormData(form);
+
+          try {
+            for (const field of page.fields) {
+              const value = String(values.get(field.name) || "").trim();
+              if (!value) {
+                if (field.required) throw new Error(t("fieldRequired", { field: t(field.labelKey) }));
+                continue;
+              }
+              payload[field.name] = field.type === "number" ? Number(value) : value;
+            }
+
+            if (page.endpoint === "Stock") {
+              if (payload.reservedQuantity > payload.physicalQuantity) {
+                throw new Error(t("invalidStock"));
+              }
+              payload.unrestrictedQuantity = Math.max(
+                0,
+                payload.physicalQuantity - payload.reservedQuantity
+              );
+            }
+
+            payload.ID = page.idPrefix + "-" + Date.now().toString(36).toUpperCase();
+            submitButton.disabled = true;
+            const response = await fetch(serviceRoot + page.endpoint, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Accept-Language": currentLanguage
+              },
+              body: JSON.stringify(payload)
+            });
+            if (!response.ok) {
+              let errorPayload = null;
+              try { errorPayload = await response.json(); } catch (_) {}
+              throw new Error(errorPayload && errorPayload.error
+                ? errorPayload.error.message
+                : "HTTP " + response.status);
+            }
+            message.textContent = t("recordSaved");
+            message.classList.remove("error-note");
+            form.reset();
+            await loadEntityRecords();
+          } catch (error) {
+            message.textContent = error.message;
+            message.classList.add("error-note");
+          } finally {
+            submitButton.disabled = false;
+          }
+        });
+      } catch (error) {
+        formContainer.hidden = false;
+        formContainer.innerHTML =
+          '<div class="error-note">' + escapeHtml(t("formLoadError")) +
+          escapeHtml(error.message) + "</div>";
+      }
+    }
+
+    async function renderEntityPage(pageName, state = {}) {
+      const page = entityPages[pageName];
+      const container = document.getElementById("entity-page");
+
+      container.innerHTML =
+        '<div class="entity-toolbar">' +
+          "<div><h1>" + escapeHtml(t(page.titleKey)) + "</h1>" +
+          "<p>" + escapeHtml(t(page.subtitleKey)) + "</p></div>" +
+          '<input class="search-input" id="entity-search" type="search" placeholder="' +
+          escapeHtml(t("searchRecords")) + '" aria-label="' + escapeHtml(t("searchRecords")) + '">' +
+        "</div>" +
+        '<div class="entity-summary" id="entity-summary"></div>' +
+        '<section class="panel"><div class="panel-head"><div><h3>' +
+        escapeHtml(t(page.titleKey)) +
+        '</h3><p id="entity-caption">' + escapeHtml(t("loadingService")) + "</p></div>" +
+        '<div class="entity-form-actions"><button class="refresh-button" id="entity-add" type="button">' +
+        escapeHtml(t("newRecord")) + "</button>" +
+        '<button class="refresh-button" id="entity-refresh" type="button">' +
+        escapeHtml(t("refresh")) + "</button></div></div>" +
+        '<div id="entity-form" class="entity-form" hidden></div>' +
+        '<div id="entity-table"></div></section>';
+
+      async function loadEntityRecords() {
+        try {
+          const response = await fetch(serviceRoot + page.endpoint);
+          if (!response.ok) {
+            throw new Error(t("requestHttpError", { status: response.status }));
+          }
+          const payload = await response.json();
+          const records = payload.value || [];
+          const columns = preferredColumns(records);
+
+          document.getElementById("entity-caption").textContent =
+            t("records", { count: records.length });
+          document.getElementById("entity-caption").classList.remove("error-note");
+          document.getElementById("entity-summary").innerHTML =
+            '<article class="metric"><div class="metric-label">' + escapeHtml(t("totalRecords")) + "</div>" +
+            '<div class="metric-value">' + records.length + "</div></article>" +
+            '<article class="metric"><div class="metric-label">' + escapeHtml(t("dataSource")) + "</div>" +
+            '<div class="metric-value" style="font-size:18px">CAP / SQLite</div></article>' +
+            '<article class="metric"><div class="metric-label">' + escapeHtml(t("systemStatus")) + "</div>" +
+            '<div class="metric-value" style="font-size:18px">' + escapeHtml(t("statusAvailable")) + "</div></article>";
+
+          function applyFilter() {
+            const term = document.getElementById("entity-search").value.trim().toLowerCase();
+            const filtered = term
+              ? records.filter(record =>
+                  Object.values(record).some(value =>
+                    String(value == null ? "" : value).toLowerCase().includes(term)
+                  )
+                )
+              : records;
+            document.getElementById("entity-table").innerHTML =
+              renderEntityTable(filtered, columns);
+          }
+
+          document.getElementById("entity-search").addEventListener("input", applyFilter);
+          applyFilter();
+        } catch (error) {
+          document.getElementById("entity-caption").textContent =
+            t("requestFailed") + error.message;
+          document.getElementById("entity-caption").classList.add("error-note");
+          document.getElementById("entity-table").innerHTML =
+            '<div class="table-wrap"><table><tbody><tr><td class="error-note">' +
+            escapeHtml(t("requestFailed")) +
+            escapeHtml(error.message) + "</td></tr></tbody></table></div>";
+        }
+      }
+
+      document.getElementById("entity-refresh").addEventListener("click", loadEntityRecords);
+      document.getElementById("entity-add").addEventListener("click", () =>
+        openCreateForm(page, loadEntityRecords)
+      );
+      await loadEntityRecords();
+      if (state.formOpen) {
+        await openCreateForm(page, loadEntityRecords);
+        const form = document.getElementById("create-record-form");
+        if (form) {
+          Object.entries(state.formValues || {}).forEach(([name, value]) => {
+            const field = form.elements.namedItem(name);
+            if (field) field.value = value;
+          });
+        }
+      }
+      const search = document.getElementById("entity-search");
+      if (search && state.searchTerm) {
+        search.value = state.searchTerm;
+        search.dispatchEvent(new Event("input"));
+      }
+    }
+
+    function renderRecommendationsPage() {
+      const container = document.getElementById("entity-page");
+      container.innerHTML =
+        '<div class="entity-toolbar"><div><h1>' + escapeHtml(t("recommendationsPage")) + "</h1>" +
+        "<p>" + escapeHtml(t("recommendationsPageSubtitle")) + "</p></div></div>" +
+        '<div class="recommendation-cards" id="recommendation-cards"></div>';
+
+      const cards = analyzedOrders.map(order => {
+        const actions = parseArray(order.recommendedActions);
+        return '<article class="recommendation-card"><h3>' +
+          escapeHtml(order.ID) + " · " + badge(order.riskLevel, order.riskBand) + "</h3>" +
+          "<ul>" +
+          (actions.length
+            ? actions.map(action => "<li>" + escapeHtml(action) + "</li>").join("")
+            : "<li>" + escapeHtml(t("noRecommendationGenerated")) + "</li>") +
+          "</ul></article>";
+      });
+
+      document.getElementById("recommendation-cards").innerHTML =
+        cards.join("") || '<article class="recommendation-card"><h3>' +
+        escapeHtml(t("noData")) + "</h3><p>" + escapeHtml(t("loadOrdersFirst")) + "</p></article>";
+    }
+
+    function renderGuidePage() {
+      const container = document.getElementById("entity-page");
+      const categories = [
+        {
+          title: "faqFrequentlyTitle",
+          questions: [
+            { question: "faqWhatIsQuestion", answer: "faqWhatIsAnswer" },
+            { question: "moduleLabelsQuestion", answer: "moduleLabelsAnswer" },
+            {
+              question: "faqStartQuestion",
+              answer: "guideWorkflowText",
+              points: [
+                "guideEquipment", "guideMaterials", "guideSuppliers", "guideStock",
+                "guideOrders", "guideItems", "guidePurchaseOrders", "guideReservations"
+              ]
+            },
+            {
+              question: "faqRefreshQuestion",
+              answer: "guideDashboardText",
+              points: ["guideDashboardPoint3"]
+            },
+            {
+              question: "faqScoreQuestion",
+              answer: "guideRiskText",
+              points: [
+                "guideRiskPoint1", "guideRiskPoint2", "guideRiskPoint3", "guideRiskPoint4"
+              ]
+            },
+            { question: "faqHiddenQuestion", answer: "guideRiskPoint5" },
+            {
+              question: "faqOffenderQuestion",
+              answer: "guideOffendersText",
+              points: ["guideOffendersPoint1", "guideOffendersPoint2"]
+            }
+          ]
+        },
+        {
+          title: "faqSystemTitle",
+          questions: [
+            {
+              question: "faqRecommendationsQuestion",
+              answer: "guideRecommendationsText",
+              points: [
+                "guideRecommendationsPoint1", "guideRecommendationsPoint2",
+                "guideRecommendationsPoint3", "guideRecommendationsPoint4"
+              ]
+            },
+            {
+              question: "faqRoutineQuestion",
+              answer: "guideRoutineText",
+              points: [
+                "guideRoutinePoint1", "guideRoutinePoint2", "guideRoutinePoint3",
+                "guideRoutinePoint4", "guideRoutinePoint5"
+              ]
+            }
+          ]
+        },
+        {
+          title: "faqDataTitle",
+          questions: [
+            {
+              question: "faqCreateQuestion",
+              answer: "guideRecordsText",
+              points: ["guideRecordsPoint1", "guideRecordsPoint2"]
+            },
+            {
+              question: "faqReservationQuestion",
+              answer: "guideReservations",
+              points: ["guideRecordsPoint3", "guideRecordsPoint4"]
+            },
+            {
+              question: "faqSupplierDateQuestion",
+              answer: "guideSuppliers",
+              points: ["guideRiskPoint3"]
+            },
+            { question: "faqOrderMissingQuestion", answer: "faqOrderMissingAnswer" }
+          ]
+        },
+        {
+          title: "faqDecisionTitle",
+          questions: [
+            {
+              question: "faqAutomaticQuestion",
+              answer: "guideRecommendationsPoint4",
+              points: ["guideLimitsText", "guideSafetyText"]
+            },
+            {
+              question: "faqLimitsQuestion",
+              answer: "guideLimitsText",
+              points: ["guideSafetyText"]
+            }
+          ]
+        },
+        {
+          title: "faqOtherTitle",
+          questions: [
+            { question: "faqServiceQuestion", answer: "faqServiceAnswer" }
+          ]
+        }
+      ];
+
+      container.innerHTML =
+        '<div class="entity-toolbar"><div><div class="eyebrow">' +
+        escapeHtml(t("guideButton")) + "</div><h1>" + escapeHtml(t("guideTitle")) +
+        "</h1><p>" + escapeHtml(t("guideSubtitle")) + "</p></div>" +
+        '<button class="refresh-button" id="guide-dashboard" type="button">' +
+        escapeHtml(t("guideBackToDashboard")) + "</button></div>" +
+        '<div class="guide-faq">' + categories.map((category, index) =>
+          '<section class="faq-category" aria-labelledby="faq-category-' + index +
+          '"><h2 id="faq-category-' + index + '">' + escapeHtml(t(category.title)) +
+          '</h2><div class="faq-list">' + category.questions.map(item =>
+            '<details class="faq-item"><summary>' + escapeHtml(t(item.question)) +
+            '</summary><div class="faq-answer"><p>' + escapeHtml(t(item.answer)) +
+            "</p>" + (item.points && item.points.length
+              ? "<ul>" + item.points.map(point =>
+                "<li>" + escapeHtml(t(point)) + "</li>"
+              ).join("") + "</ul>"
+              : "") + "</div></details>"
+          ).join("") + "</div></section>"
+        ).join("") + "</div>";
+
+      document.getElementById("guide-dashboard").addEventListener("click", () =>
+        showPage("dashboard")
+      );
+    }
+
+    function showPage(pageName) {
+      const dashboard = document.getElementById("dashboard-page");
+      const entity = document.getElementById("entity-page");
+      currentPage = pageName;
+      document.getElementById("guide-button").classList.toggle("active", pageName === "guide");
+
+      document.querySelectorAll(".nav-button").forEach(button => {
+        button.classList.toggle("active", button.dataset.page === pageName);
+      });
+
+      if (pageName === "dashboard") {
+        dashboard.hidden = false;
+        entity.hidden = true;
+        history.replaceState(null, "", "#dashboard");
+        return;
+      }
+
+      dashboard.hidden = true;
+      entity.hidden = false;
+      history.replaceState(null, "", "#" + pageName);
+
+      if (pageName === "recommendations") {
+        renderRecommendationsPage();
+      } else if (pageName === "guide") {
+        renderGuidePage();
+      } else if (entityPages[pageName]) {
+        renderEntityPage(pageName);
+      }
+    }
+
+    document.querySelectorAll(".nav-button").forEach(button => {
+      button.addEventListener("click", () => showPage(button.dataset.page));
+    });
+
+    document.getElementById("guide-button").addEventListener("click", () =>
+      showPage("guide")
+    );
+
+    document.getElementById("language-select").addEventListener("change", async event => {
+      currentLanguage = event.currentTarget.value === "en" ? "en" : "pt-BR";
+      localStorage.setItem("maintai-language", currentLanguage);
+      applyTranslations();
+      if (currentPage === "recommendations") {
+        await loadDashboard();
+        renderRecommendationsPage();
+      } else if (currentPage === "dashboard") {
+        await loadDashboard();
+      } else if (currentPage === "guide") {
+        renderGuidePage();
+      } else {
+        const formContainer = document.getElementById("entity-form");
+        const form = document.getElementById("create-record-form");
+        const state = {
+          searchTerm: document.getElementById("entity-search").value,
+          formOpen: Boolean(formContainer && !formContainer.hidden && form),
+          formValues: {}
+        };
+        if (state.formOpen) {
+          new FormData(form).forEach((value, name) => {
+            state.formValues[name] = value;
+          });
+        }
+        await renderEntityPage(currentPage, state);
+      }
+    });
+
+    applyTranslations();
+    document.getElementById("refresh-button").addEventListener("click", loadDashboard);
+    loadDashboard();
+    showPage(location.hash.slice(1) || "dashboard");
+  </script>
+</body>
+</html>
