@@ -21,6 +21,7 @@
       --accent-2: #78D5EF;
       --success: #53D6A1;
       --warning: #F1BD67;
+      --high: #B88AF5;
       --critical: #F17F83;
       --shadow: 0 18px 48px rgba(0,0,0,.25);
     }
@@ -375,13 +376,38 @@
       white-space: nowrap;
     }
 
-    tbody tr {
+    #orders-body tr {
       cursor: pointer;
     }
 
-    tbody tr:hover,
-    tbody tr.selected {
+    #orders-body tr:hover,
+    #orders-body tr.selected {
       background: rgba(66,184,232,.07);
+    }
+
+    @keyframes order-selection-flash {
+      0%,
+      100% {
+        background-color: rgba(66,184,232,.06);
+        box-shadow: inset 0 0 0 1px rgba(120,213,239,.12);
+      }
+
+      50% {
+        background-color: rgba(66,184,232,.28);
+        box-shadow: inset 0 0 0 1px rgba(120,213,239,.75), 0 0 16px rgba(66,184,232,.24);
+      }
+    }
+
+    #orders-body tr.order-selection-flash,
+    #detail-order.order-selection-flash {
+      animation: order-selection-flash 700ms ease-in-out 3;
+    }
+
+    #detail-order.order-selection-flash {
+      display: inline-block;
+      margin-left: -6px;
+      padding: 2px 6px;
+      border-radius: 5px;
     }
 
     .order-id {
@@ -395,27 +421,99 @@
     }
 
     .badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      white-space: nowrap;
+      line-height: 1;
       border: 1px solid currentColor;
-      border-radius: 999px;
+      border-radius: 5px;
       padding: 5px 8px;
       font-size: 10px;
       font-weight: 750;
     }
 
     .badge.low { color: var(--success); background: rgba(83,214,161,.08); }
-    .badge.moderate,
-    .badge.high { color: var(--warning); background: rgba(241,189,103,.08); }
+    .badge.moderate { color: var(--warning); background: rgba(241,189,103,.08); }
+    .badge.high { color: var(--high); background: rgba(184,138,245,.1); }
     .badge.critical { color: var(--critical); background: rgba(241,127,131,.08); }
 
     .detail-body {
       padding: 18px 19px 20px;
     }
 
-    .detail-explanation {
+    .detail-risk-summary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .detail-risk-score {
       color: var(--muted);
-      line-height: 1.65;
-      min-height: 62px;
+      font-size: 12px;
+    }
+
+    .detail-summary {
+      border-left: 2px solid var(--accent);
+      border-radius: 0 7px 7px 0;
+      background: rgba(66,184,232,.06);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 11px 13px;
+    }
+
+    .detail-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .detail-metric {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: rgba(8,26,43,.32);
+      padding: 9px 10px;
+    }
+
+    .detail-metric-label {
+      color: var(--subtle);
+      display: block;
+      font-size: 10px;
+      margin-bottom: 4px;
+    }
+
+    .detail-metric-value {
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 650;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-explanation-full {
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .detail-explanation-full summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .detail-explanation-full summary:focus-visible,
+    .order-link-button:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 3px;
+    }
+
+    .detail-explanation-full p {
+      line-height: 1.6;
+      margin: 8px 0 0;
     }
 
     .detail-heading {
@@ -430,11 +528,7 @@
       overflow: hidden;
     }
 
-    .material-row,
     .recommendation-row {
-      display: grid;
-      grid-template-columns: 1fr 56px 56px 56px;
-      gap: 8px;
       padding: 10px;
       border-bottom: 1px solid var(--border);
       font-size: 12px;
@@ -445,8 +539,173 @@
       color: var(--muted);
     }
 
-    .material-row:last-child,
     .recommendation-row:last-child { border-bottom: 0; }
+
+    .detail-material-table {
+      min-width: 0;
+      width: 100%;
+      table-layout: fixed;
+    }
+
+    .material-table-wrap {
+      overflow: hidden;
+    }
+
+    .detail-material-table th,
+    .detail-material-table td {
+      padding: 8px 3px;
+    }
+
+    .offenders-panel tbody tr,
+    .detail-material-table tbody tr {
+      cursor: default;
+    }
+
+    .detail-material-table th:first-child,
+    .detail-material-table td:first-child {
+      text-align: left;
+      width: 30%;
+    }
+
+    .detail-material-table th:nth-child(2),
+    .detail-material-table td:nth-child(2),
+    .detail-material-table th:nth-child(3),
+    .detail-material-table td:nth-child(3) {
+      text-align: center;
+      width: 20%;
+    }
+
+    .detail-material-table th:last-child,
+    .detail-material-table td:last-child {
+      text-align: center;
+      width: 30%;
+    }
+
+    .detail-material-table th {
+      font-size: 10px;
+    }
+
+    .detail-material-table th:last-child {
+      white-space: nowrap;
+    }
+
+    .detail-material-table td {
+      vertical-align: top;
+    }
+
+    .material-id {
+      color: var(--accent-2);
+      display: block;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .material-description {
+      color: var(--muted);
+      display: block;
+      margin-top: 3px;
+    }
+
+    .material-metadata-cell {
+      padding-top: 0;
+    }
+
+    .material-metadata {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .material-meta-chip {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: rgba(255,255,255,.025);
+      color: var(--muted);
+      display: inline-flex;
+      font-size: 10px;
+      line-height: 1.35;
+      padding: 3px 6px;
+    }
+
+    .recommendation-row.is-priority {
+      background: rgba(184,138,245,.07);
+      border-left: 2px solid var(--high);
+      color: var(--text);
+    }
+
+    .priority-action-label {
+      color: var(--high);
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .orders-table {
+      min-width: 760px;
+    }
+
+    .orders-table th:first-child,
+    .orders-table td:first-child,
+    .orders-table td:nth-child(3),
+    .orders-table .risk-cell {
+      white-space: nowrap;
+    }
+
+    .orders-table td:nth-child(2) {
+      min-width: 140px;
+    }
+
+    .orders-table .risk-cell {
+      min-width: 126px;
+    }
+
+    .risk-score-line {
+      align-items: center;
+      display: inline-flex;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    #orders-body tr:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: -2px;
+    }
+
+    .column-hint {
+      color: var(--subtle);
+      display: block;
+      font-size: 10px;
+      font-weight: 400;
+      line-height: 1.35;
+      margin-top: 4px;
+      max-width: 190px;
+      white-space: normal;
+    }
+
+    .affected-order-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px 7px;
+    }
+
+    .order-link-button {
+      background: transparent;
+      border: 0;
+      border-radius: 3px;
+      color: var(--accent-2);
+      cursor: pointer;
+      font: inherit;
+      padding: 2px 0;
+      white-space: nowrap;
+    }
+
+    .order-link-button:hover {
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
 
     .footer {
       min-height: 64px;
@@ -554,18 +813,101 @@
 
     .recommendation-cards {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      gap: 10px;
+    }
+
+    .risk-group {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(16,41,65,.78);
+      overflow: hidden;
+    }
+
+    .risk-group-toggle {
+      width: 100%;
+      min-height: 60px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .risk-group-toggle:hover,
+    .risk-group.is-expanded .risk-group-toggle {
+      background: rgba(255,255,255,.025);
+    }
+
+    .risk-group-toggle:focus-visible,
+    .recommendation-card:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: -3px;
+    }
+
+    .risk-group-count {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .risk-group-chevron {
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid var(--muted);
+      border-bottom: 2px solid var(--muted);
+      transform: rotate(45deg);
+      transition: transform 180ms ease;
+    }
+
+    .risk-group.is-expanded .risk-group-chevron {
+      transform: rotate(225deg);
+    }
+
+    .risk-group-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 220ms ease;
+    }
+
+    .risk-group.is-expanded .risk-group-panel {
+      grid-template-rows: 1fr;
+    }
+
+    .risk-group-panel-inner {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .risk-group-orders {
+      display: grid;
+      gap: 10px;
+      padding: 0 12px 12px;
     }
 
     .recommendation-card {
       border: 1px solid var(--border);
-      border-radius: 12px;
-      background: rgba(16,41,65,.78);
-      padding: 18px;
+      border-radius: 9px;
+      background: rgba(8,26,43,.38);
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .recommendation-card:hover,
+    .recommendation-card.is-selected {
+      border-color: rgba(120,213,239,.58);
+      background: rgba(66,184,232,.075);
     }
 
     .recommendation-card h3 {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       margin: 0 0 8px;
       color: var(--accent-2);
       font-size: 14px;
@@ -576,6 +918,32 @@
       padding-left: 18px;
       color: var(--muted);
       line-height: 1.7;
+    }
+
+    .recommendation-card li + li {
+      margin-top: 2px;
+    }
+
+    .detail-panel:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .risk-group-panel,
+      .risk-group-chevron,
+      .recommendation-card,
+      #orders-body tr.order-selection-flash,
+      #detail-order.order-selection-flash {
+        transition: none;
+        animation: none;
+      }
+
+      #orders-body tr.order-selection-flash,
+      #detail-order.order-selection-flash {
+        background: rgba(66,184,232,.2);
+        box-shadow: inset 0 0 0 1px rgba(120,213,239,.6);
+      }
     }
 
     .guide-faq {
@@ -648,6 +1016,31 @@
       .metrics { gap: 9px; }
       .metric { padding: 14px; min-height: 100px; }
       .metric-value { font-size: 23px; }
+      .detail-material-table {
+        min-width: 0;
+        width: 100%;
+      }
+      .detail-material-table th,
+      .detail-material-table td {
+        padding: 8px 2px;
+      }
+      .detail-material-table th:first-child,
+      .detail-material-table td:first-child {
+        width: 30%;
+      }
+      .detail-material-table th:nth-child(2),
+      .detail-material-table td:nth-child(2),
+      .detail-material-table th:nth-child(3),
+      .detail-material-table td:nth-child(3) {
+        width: 20%;
+      }
+      .detail-material-table th:last-child,
+      .detail-material-table td:last-child {
+        width: 30%;
+      }
+      .detail-material-table th {
+        font-size: 9px;
+      }
       .footer { min-height: 80px; flex-direction: column; justify-content: center; }
     }
 
@@ -746,14 +1139,14 @@
             <button class="refresh-button" id="refresh-button" type="button" data-i18n="refresh">Refresh</button>
           </div>
           <div class="table-wrap">
-            <table>
+            <table class="orders-table">
               <thead>
                 <tr>
-                  <th data-i18n="order">Order</th>
-                  <th data-i18n="description">Description</th>
-                  <th data-i18n="plannedDate">Planned date</th>
-                  <th data-i18n="risk">Risk</th>
-                  <th data-i18n="mainRiskReason">Main risk reason</th>
+                  <th scope="col" data-i18n="order">Order</th>
+                  <th scope="col" data-i18n="description">Description</th>
+                  <th scope="col" data-i18n="plannedDate">Planned date</th>
+                  <th scope="col" data-i18n="risk">Risk</th>
+                  <th scope="col" data-i18n="mainRiskReason">Main risk reason</th>
                 </tr>
               </thead>
               <tbody id="orders-body"></tbody>
@@ -761,16 +1154,21 @@
           </div>
         </section>
 
-        <aside class="detail-panel">
+        <aside class="detail-panel" tabindex="-1" role="region" aria-labelledby="detail-panel-title">
           <div class="panel-head">
             <div>
-              <h3 data-i18n="orderAnalysis">Order analysis</h3>
+              <h3 id="detail-panel-title" data-i18n="orderAnalysis">Order analysis</h3>
               <p id="detail-order" data-i18n="selectOrder">Select an order</p>
             </div>
             <span id="detail-risk"></span>
           </div>
           <div class="detail-body">
-            <div class="detail-explanation" id="detail-explanation" data-i18n="chooseOrder">Choose an order to view its material availability and recommendations.</div>
+            <div class="detail-summary" id="detail-summary" data-i18n="chooseOrder">Choose an order to view its material availability and recommendations.</div>
+            <div class="detail-metrics" id="detail-metrics"></div>
+            <details class="detail-explanation-full">
+              <summary data-i18n="fullExplanation">Full explanation</summary>
+              <p id="detail-explanation"></p>
+            </details>
             <div class="detail-heading" data-i18n="affectedMaterials">Affected materials</div>
             <div class="material-list" id="material-list"></div>
             <div class="detail-heading" data-i18n="recommendedActions">Recommended actions</div>
@@ -788,7 +1186,19 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th data-i18n="material">Material</th><th data-i18n="blockedOrders">Blocked orders</th><th data-i18n="criticalityWeight">Criticality weight</th><th data-i18n="combinedRisk">Combined risk</th><th data-i18n="affectedOrders">Orders</th></tr>
+              <tr>
+                <th scope="col" data-i18n="material">Material</th>
+                <th scope="col" data-i18n="blockedOrders">Blocked orders</th>
+                <th scope="col" title="Soma do peso de criticidade dos equipamentos das ordens bloqueadas." data-i18n-title="criticalityWeightTooltip">
+                  <span data-i18n="criticalityWeight">Criticality weight</span>
+                  <small class="column-hint" data-i18n="criticalityWeightHint">Equipment criticality weight for blocked orders</small>
+                </th>
+                <th scope="col" title="Soma dos scores de risco das ordens bloqueadas por este material." data-i18n-title="combinedRiskTooltip">
+                  <span data-i18n="combinedRisk">Combined risk</span>
+                  <small class="column-hint" data-i18n="combinedRiskHint">Summed risk scores for blocked orders</small>
+                </th>
+                <th scope="col" data-i18n="affectedOrders">Orders</th>
+              </tr>
             </thead>
             <tbody id="offenders-body"></tbody>
           </table>
@@ -815,6 +1225,8 @@
     let analyzedOrders = [];
     let selectedOrderID = null;
     let currentPage = "dashboard";
+    let selectionHighlightTimeout = null;
+    let selectionHighlightTargets = [];
 
     function t(key, values) {
       const dictionary = translations[currentLanguage] || translations["pt-BR"];
@@ -859,6 +1271,22 @@
         escapeHtml(label || level || "—") + "</span>";
     }
 
+    function recommendationGroupKey(order) {
+      const riskLevel = String(order.riskLevel || "").toUpperCase();
+      if (riskLevel === "SEM_RISCO" || Number(order.riskScore) === 0) return "SEM_RISCO";
+
+      return {
+        CRITICO: "CRITICO",
+        CRITICAL: "CRITICO",
+        ALTO: "ALTO",
+        HIGH: "ALTO",
+        MODERADO: "MODERADO",
+        MODERATE: "MODERADO",
+        BAIXO: "BAIXO",
+        LOW: "BAIXO"
+      }[riskLevel] || "BAIXO";
+    }
+
     function escapeHtml(value) {
       return String(value == null ? "" : value)
         .replace(/&/g, "&amp;")
@@ -892,53 +1320,157 @@
       selectedOrderID = order.ID;
       document.getElementById("detail-order").textContent = order.ID;
       document.getElementById("detail-risk").innerHTML =
-        badge(order.riskLevel, order.riskBand) + '<span class="form-message"> ' +
+        '<span class="detail-risk-summary">' + badge(order.riskLevel, order.riskBand) +
+        '<span class="detail-risk-score">' +
         escapeHtml(order.riskScore) + '/100 · ' + escapeHtml(order.riskBand) +
-        (order.isHiddenRisk ? ' · ' + escapeHtml(t("hiddenRisk")) : '') + "</span>";
+        (order.isHiddenRisk ? ' · ' + escapeHtml(t("hiddenRisk")) : '') + "</span></span>";
       document.getElementById("detail-explanation").textContent = order.explanation || "";
 
+      const factors = parseArray(order.factors);
+      const mainFactor = factors.reduce((highest, factor) =>
+        !highest || factor.riskScore > highest.riskScore ? factor : highest
+      , null);
+      document.getElementById("detail-summary").textContent = mainFactor
+        ? t("riskFactorSummary", {
+            materialID: mainFactor.materialID,
+            missing: mainFactor.missingQuantity,
+            required: mainFactor.requiredQuantity,
+            percentage: Math.round(mainFactor.shortageRatio * 100)
+          })
+        : order.explanation || "";
+      const metrics = mainFactor
+        ? [
+            [t("mainFactor"), mainFactor.materialID],
+            [t("deadlinePressure"), t("pointsValue", { count: mainFactor.deadlinePoints })],
+            mainFactor.equipmentCriticality
+              ? [t("criticality"), mainFactor.equipmentCriticality +
+                " · " + Math.round(mainFactor.equipmentWeight * 100) + "%"]
+              : null,
+            [t("reallocation"), t(
+              Number(mainFactor.reallocatableQuantity) === 1 ? "oneUnitValue" : "unitsValue",
+              { count: mainFactor.reallocatableQuantity }
+            )],
+            mainFactor.safeDeadline
+              ? [t("safeDeadline"), mainFactor.safeDeadline]
+              : null
+          ].filter(Boolean)
+        : [];
+      document.getElementById("detail-metrics").innerHTML = metrics.map(([label, value]) =>
+        '<div class="detail-metric"><span class="detail-metric-label">' +
+        escapeHtml(label) + '</span><span class="detail-metric-value">' +
+        escapeHtml(value) + "</span></div>"
+      ).join("");
+
       const materials = parseArray(order.affectedMaterials);
+      const conflicts = parseArray(order.reservationConflicts);
       document.getElementById("material-list").innerHTML = materials.length
-        ? materials.map(material =>
-            '<div class="material-row">' +
-              '<div><div class="order-id">' + escapeHtml(material.materialID) +
-              '</div><div>' + escapeHtml(material.description) + "</div></div>" +
-              "<div>" + escapeHtml(material.requiredQuantity) + "</div>" +
-              "<div>" + escapeHtml(material.availableQuantity) + "</div>" +
-              "<div>" + escapeHtml(material.missingQuantity) + "</div>" +
-            "</div>"
-          ).join("")
+        ? '<div class="material-table-wrap"><table class="detail-material-table" aria-label="' +
+          escapeHtml(t("affectedMaterials")) + '"><thead><tr>' +
+          '<th scope="col">' + escapeHtml(t("material")) + "</th>" +
+          '<th scope="col">' + escapeHtml(t("required")) + "</th>" +
+          '<th scope="col">' + escapeHtml(t("available")) + "</th>" +
+          '<th scope="col">' + escapeHtml(t("missingQuantityLabel")) + "</th>" +
+          "</tr></thead><tbody>" + materials.map(material => {
+            const materialConflicts = conflicts.filter(conflict =>
+              conflict.materialID === material.materialID
+            );
+            const metadata = [];
+            if (material.physicalQuantity !== null && material.physicalQuantity !== undefined) {
+              metadata.push(t("physicalStockChip", { quantity: material.physicalQuantity }));
+            }
+            if (material.reservedQuantity !== null && material.reservedQuantity !== undefined) {
+              metadata.push(t("reservedStockChip", { quantity: material.reservedQuantity }));
+            }
+            if (material.promisedDeliveryDate) {
+              metadata.push(t("promisedDateChip", { date: material.promisedDeliveryDate }));
+            }
+            if (material.adjustedDeliveryDate) {
+              metadata.push(t("adjustedDateChip", { date: material.adjustedDeliveryDate }));
+            }
+            if (material.safeDeadline) {
+              metadata.push(t("safeDeadlineChip", { date: material.safeDeadline }));
+            }
+            materialConflicts.forEach(conflict => {
+              if (conflict.quantity !== null && conflict.quantity !== undefined) {
+                metadata.push(t("reservationTransferChip", {
+                  quantity: conflict.quantity,
+                  fromOrderID: conflict.fromOrderID,
+                  toOrderID: conflict.toOrderID
+                }));
+              }
+              if (conflict.purchaseOrderID && conflict.adjustedDeliveryDate) {
+                metadata.push(t("purchaseOrderChip", {
+                  purchaseOrderID: conflict.purchaseOrderID,
+                  date: conflict.adjustedDeliveryDate
+                }));
+              }
+              if (conflict.coverageDays !== null && conflict.coverageDays !== undefined) {
+                metadata.push(t("coverageDaysChip", { days: conflict.coverageDays }));
+              }
+            });
+
+            return "<tr><td><span class=\"material-id\">" +
+              escapeHtml(material.materialID) + "</span><span class=\"material-description\">" +
+              escapeHtml(material.description) + "</span></td><td>" +
+              escapeHtml(material.requiredQuantity) + "</td><td>" +
+              escapeHtml(material.availableQuantity) + "</td><td>" +
+              escapeHtml(material.missingQuantity) + "</td></tr>" +
+              (metadata.length
+                ? '<tr><td colspan="4" class="material-metadata-cell"><div class="material-metadata">' +
+                  metadata.map(value => '<span class="material-meta-chip">' +
+                    escapeHtml(value) + "</span>").join("") +
+                  "</div></td></tr>"
+                : "");
+          }).join("") + "</tbody></table></div>"
         : '<div class="recommendation-row">' + escapeHtml(t("noAffectedMaterials")) + "</div>";
 
       const recommendations = parseArray(order.recommendedActions);
+      const primaryActionIndex = recommendations.findIndex(action =>
+        /(transfer|transferir|purchase order|\bPO-\w+)/i.test(action)
+      );
       document.getElementById("recommendation-list").innerHTML = recommendations.length
-        ? recommendations.map(action =>
-            '<div class="recommendation-row">' + escapeHtml(action) + "</div>"
+        ? recommendations.map((action, index) =>
+            '<div class="recommendation-row' +
+            (index === primaryActionIndex ? " is-priority" : "") + '">' +
+            (index === primaryActionIndex
+              ? '<span class="priority-action-label">' + escapeHtml(t("priorityAction")) + "</span>"
+              : "") +
+            escapeHtml(action) + "</div>"
           ).join("")
         : '<div class="recommendation-row">' + escapeHtml(t("noRecommendations")) + "</div>";
 
       document.querySelectorAll("#orders-body tr").forEach(row => {
         row.classList.toggle("selected", row.dataset.orderId === order.ID);
+        row.setAttribute("aria-selected", String(row.dataset.orderId === order.ID));
       });
     }
 
     function renderOrders(orders) {
       const body = document.getElementById("orders-body");
       body.innerHTML = orders.map(order =>
-        '<tr data-order-id="' + escapeHtml(order.ID) + '">' +
+        '<tr data-order-id="' + escapeHtml(order.ID) + '" tabindex="0" aria-selected="false">' +
           '<td><span class="order-id">' + escapeHtml(order.ID) + "</span></td>" +
           "<td>" + escapeHtml(order.description) + "</td>" +
           "<td>" + escapeHtml(order.plannedDate) + "</td>" +
-          "<td>" + badge(order.riskLevel, order.riskBand) + '<br><small>' +
-          escapeHtml(order.riskScore) + '/100 · ' + escapeHtml(order.riskBand) + "</small></td>" +
+          '<td class="risk-cell"><span class="risk-score-line">' +
+          badge(order.riskLevel, order.riskBand) +
+          '<small>' + escapeHtml(order.riskScore) + '/100 · ' +
+          escapeHtml(order.riskBand) + "</small></span></td>" +
           '<td class="reason">' + escapeHtml(order.explanation) + "</td>" +
         "</tr>"
       ).join("");
 
       body.querySelectorAll("tr").forEach(row => {
-        row.addEventListener("click", () => {
+        const selectOrder = () => {
           const order = analyzedOrders.find(item => item.ID === row.dataset.orderId);
           renderDetail(order);
+        };
+        row.addEventListener("click", selectOrder);
+        row.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            selectOrder();
+          }
         });
       });
     }
@@ -946,14 +1478,28 @@
     function renderOffenders(offenders) {
       const body = document.getElementById("offenders-body");
       body.innerHTML = offenders.length
-        ? offenders.map(item =>
-            "<tr><td><span class=\"order-id\">" + escapeHtml(item.materialID) + "</span></td>" +
+        ? offenders.map(item => {
+            const affectedOrderIDs = parseArray(item.blockedOrderIDs);
+            const affectedOrders = affectedOrderIDs.length
+              ? affectedOrderIDs.map(orderID => analyzedOrders.some(order => order.ID === orderID)
+                ? '<button class="order-link-button" type="button" data-order-id="' +
+                  escapeHtml(orderID) + '" aria-label="' +
+                  escapeHtml(t("openOrderDetailsAria", { orderID })) + '">' +
+                  escapeHtml(orderID) + "</button>"
+                : '<span class="order-id">' + escapeHtml(orderID) + "</span>"
+              ).join("")
+              : "—";
+            return "<tr><td><span class=\"order-id\">" + escapeHtml(item.materialID) + "</span></td>" +
             "<td>" + escapeHtml(item.blockedOrders) + "</td>" +
             "<td>" + escapeHtml(item.affectedCriticalityWeight) + "</td>" +
             "<td>" + escapeHtml(item.combinedRiskScore) + "</td>" +
-            "<td>" + escapeHtml((item.blockedOrderIDs || []).join(", ")) + "</td></tr>"
-          ).join("")
+            '<td><div class="affected-order-list">' + affectedOrders + "</div></td></tr>";
+          }).join("")
         : '<tr><td colspan="5">' + escapeHtml(t("noMaterialShortages")) + "</td></tr>";
+
+      body.querySelectorAll(".order-link-button").forEach(button => {
+        button.addEventListener("click", () => openOrderDetails(button.dataset.orderId));
+      });
     }
 
     async function loadDashboard() {
@@ -1397,20 +1943,124 @@
         "<p>" + escapeHtml(t("recommendationsPageSubtitle")) + "</p></div></div>" +
         '<div class="recommendation-cards" id="recommendation-cards"></div>';
 
-      const cards = analyzedOrders.map(order => {
-        const actions = parseArray(order.recommendedActions);
-        return '<article class="recommendation-card"><h3>' +
-          escapeHtml(order.ID) + " · " + badge(order.riskLevel, order.riskBand) + "</h3>" +
-          "<ul>" +
-          (actions.length
-            ? actions.map(action => "<li>" + escapeHtml(action) + "</li>").join("")
-            : "<li>" + escapeHtml(t("noRecommendationGenerated")) + "</li>") +
-          "</ul></article>";
+      const groups = [
+        { key: "CRITICO", title: "riskCritical", badgeLevel: "CRITICAL", expanded: true },
+        { key: "ALTO", title: "riskHigh", badgeLevel: "HIGH", expanded: true },
+        { key: "MODERADO", title: "riskModerate", badgeLevel: "MODERATE", expanded: true },
+        { key: "BAIXO", title: "riskLow", badgeLevel: "LOW", expanded: false },
+        { key: "SEM_RISCO", title: "riskNone", badgeLevel: "LOW", expanded: false }
+      ];
+      const groupedOrders = new Map(groups.map(group => [group.key, []]));
+      analyzedOrders.forEach(order => {
+        groupedOrders.get(recommendationGroupKey(order)).push(order);
       });
 
-      document.getElementById("recommendation-cards").innerHTML =
-        cards.join("") || '<article class="recommendation-card"><h3>' +
+      const markup = groups.filter(group => groupedOrders.get(group.key).length).map(group => {
+        const groupID = "recommendation-group-" + group.key.toLowerCase().replace("_", "-");
+        const expanded = group.expanded;
+        const orders = groupedOrders.get(group.key);
+        const cards = orders.map(order => {
+          const actions = parseArray(order.recommendedActions);
+          const selected = order.ID === selectedOrderID;
+          return '<article class="recommendation-card' + (selected ? " is-selected" : "") +
+            '" data-order-id="' + escapeHtml(order.ID) + '" role="button" tabindex="0" aria-pressed="' +
+            selected + '" aria-label="' + escapeHtml(order.ID + " · " + order.riskBand) + '">' +
+            "<h3>" + escapeHtml(order.ID) + " " + badge(order.riskLevel, order.riskBand) + "</h3>" +
+            "<ul>" +
+            (actions.length
+              ? actions.map(action => "<li>" + escapeHtml(action) + "</li>").join("")
+              : "<li>" + escapeHtml(t("noRecommendationGenerated")) + "</li>") +
+            "</ul></article>";
+        }).join("");
+
+        return '<section class="risk-group' + (expanded ? " is-expanded" : "") + '">' +
+          '<button class="risk-group-toggle" type="button" id="' + groupID + '-toggle" aria-expanded="' +
+          expanded + '" aria-controls="' + groupID + '-panel">' +
+          badge(group.badgeLevel, t(group.title)) +
+          '<span class="risk-group-count">' + escapeHtml(t(
+            orders.length === 1 ? "oneOrderCount" : "ordersCount",
+            { count: orders.length }
+          )) + "</span>" +
+          '<span class="risk-group-chevron" aria-hidden="true"></span></button>' +
+          '<div class="risk-group-panel" id="' + groupID + '-panel" role="region" aria-hidden="' +
+          !expanded + '" aria-labelledby="' +
+          groupID + '-toggle"' + (expanded ? "" : " inert") +
+          '><div class="risk-group-panel-inner"><div class="risk-group-orders">' +
+          cards + "</div></div></div></section>";
+      }).join("");
+
+      document.getElementById("recommendation-cards").innerHTML = markup ||
+        '<article class="recommendation-card"><h3>' +
         escapeHtml(t("noData")) + "</h3><p>" + escapeHtml(t("loadOrdersFirst")) + "</p></article>";
+
+      document.querySelectorAll(".risk-group-toggle").forEach(button => {
+        button.addEventListener("click", () => {
+          const expanded = button.getAttribute("aria-expanded") === "true";
+          const panel = document.getElementById(button.getAttribute("aria-controls"));
+          button.setAttribute("aria-expanded", String(!expanded));
+          button.closest(".risk-group").classList.toggle("is-expanded", !expanded);
+          panel.setAttribute("aria-hidden", String(expanded));
+          panel.inert = expanded;
+        });
+      });
+
+      document.querySelectorAll(".recommendation-card[data-order-id]").forEach(card => {
+        const selectOrder = () => openOrderDetails(card.dataset.orderId);
+        card.addEventListener("click", selectOrder);
+        card.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            selectOrder();
+          }
+        });
+      });
+    }
+
+    function openOrderDetails(orderID) {
+      const order = analyzedOrders.find(item => item.ID === orderID);
+      if (!order) return;
+
+      selectedOrderID = order.ID;
+      showPage("dashboard");
+      renderDetail(order);
+      flashSelectedOrder(order.ID);
+
+      const detailPanel = document.querySelector(".detail-panel");
+      if (detailPanel) {
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        detailPanel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+        detailPanel.focus({ preventScroll: true });
+      }
+    }
+
+    function flashSelectedOrder(orderID) {
+      if (selectionHighlightTimeout) {
+        window.clearTimeout(selectionHighlightTimeout);
+      }
+      selectionHighlightTargets.forEach(target =>
+        target.classList.remove("order-selection-flash")
+      );
+
+      const selectedRow = Array.from(document.querySelectorAll("#orders-body tr"))
+        .find(row => row.dataset.orderId === orderID);
+      selectionHighlightTargets = [
+        selectedRow,
+        document.getElementById("detail-order")
+      ].filter(Boolean);
+
+      selectionHighlightTargets.forEach(target => {
+        target.classList.remove("order-selection-flash");
+        void target.offsetWidth;
+        target.classList.add("order-selection-flash");
+      });
+
+      selectionHighlightTimeout = window.setTimeout(() => {
+        selectionHighlightTargets.forEach(target =>
+          target.classList.remove("order-selection-flash")
+        );
+        selectionHighlightTargets = [];
+        selectionHighlightTimeout = null;
+      }, 2400);
     }
 
     function renderGuidePage() {
